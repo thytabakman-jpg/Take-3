@@ -1,0 +1,67 @@
+name: Remove verified retired branch names
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+  pull-requests: read
+concurrency:
+  group: verified-retired-branch-cleanup
+  cancel-in-progress: false
+jobs:
+  cleanup:
+    if: github.ref == 'refs/heads/main' && github.repository == 'thytabakman-jpg/Take-3'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - name: Preserve history and atomically remove only reviewed refs
+        shell: bash
+        run: |
+          set -euo pipefail
+          work="$(mktemp -d)"
+          cd "$work"
+          gh auth setup-git --hostname github.com
+          git init --quiet
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          cat > expected <<'EXPECTED'
+          3901351b62688c50635b319599dbd900e0c1daa3 refs/heads/improvecore/full-corpus-placement-audit-20260926
+          93e230d3caea364dc95fb1a86ce3b09722520a21 refs/heads/improvecore/orphan-accounting-110
+          6dba64c47bbca046c3116f8201eadff9a4dd9623 refs/heads/recovery/full-git-bundle-20260929
+          6635a4d92824ffcee8c85706aa7b0205416573a4 refs/heads/repair/take3-optimized-kernel-validation-20261016
+          14af79d0279ffe3d445407ecdd851c46bdb2ed63 refs/heads/retire-verified-experiment
+          EXPECTED
+          sort -o expected expected
+          git ls-remote --heads origin | awk '$2 != "refs/heads/main" {print $1, $2}' | sort > actual
+          if [ ! -s actual ]; then
+            test "$(git ls-remote --heads origin | awk '{print $2}')" = refs/heads/main
+            echo "Already complete: only main remains." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          diff -u expected actual
+          git fetch --quiet --no-tags origin '+refs/heads/*:refs/remotes/origin/*'
+          git merge-base --is-ancestor 3e528f16ad41306ec6f3b8c9161ef0fa1344df24 refs/remotes/origin/main
+          test "$(gh api --paginate "repos/$GITHUB_REPOSITORY/pulls?state=open&per_page=100" --jq 'length' | awk '{n+=$1} END {print n+0}')" = 0
+          leases=()
+          deletes=()
+          while read -r sha ref; do
+            name="${ref#refs/heads/}"
+            git merge-base --is-ancestor "$sha" refs/remotes/origin/main
+            test "$(git rev-parse "refs/remotes/origin/$name")" = "$sha"
+            # Detect local live links or explicit configuration using an old ref.
+            if git grep -n -F -e "/tree/$name" -e "/blob/$name" -e "$ref" -e "ref: $name" -e "branch: $name" refs/remotes/origin/main -- . ':(exclude).github/workflows/verified-branch-cleanup.yml'; then
+              echo "Blocked: current main refers to $name" >&2
+              exit 1
+            else
+              code=$?
+              test "$code" = 1
+            fi
+            leases+=("--force-with-lease=$ref:$sha")
+            deletes+=(":$ref")
+          done < expected
+          git ls-remote --heads origin | awk '$2 != "refs/heads/main" {print $1, $2}' | sort > actual
+          diff -u expected actual
+          test "$(git ls-remote origin refs/heads/main | cut -f1)" = "$(git rev-parse refs/remotes/origin/main)"
+          git push --atomic "${leases[@]}" origin "${deletes[@]}"
+          test "$(git ls-remote --heads origin | awk '{print $2}')" = refs/heads/main
+          echo "SUCCESS: 5 reviewed original branch tips are reachable in main; only main remains." >> "$GITHUB_STEP_SUMMARY"
