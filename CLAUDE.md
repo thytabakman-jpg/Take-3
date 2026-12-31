@@ -10,6 +10,7 @@ For every actionable reference to a source file, procedure, test, owner, or evid
 
 ## Task-specific context
 
+This repository is retired. Use the [retirement and archive routes](README.md) to locate preserved evidence; route new implementation work through the active owner identified by the [portfolio routing map](https://github.com/thytabakman-jpg/Research-System/blob/main/portfolio-operations/README.md#repository-routing).
 
 ## Safety and continuity
 - Historical reference only. New feature development belongs to an active owner, not this retired repository. Preserve the cited historical commit unchanged.
