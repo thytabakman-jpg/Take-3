@@ -4,6 +4,8 @@ This experimental repository is retired. Browse the [complete experiment collect
 
 The [final source revision](https://github.com/thytabakman-jpg/Take-3/tree/d85bef9ae256c3b59b88ae4aff3d2eeb41fcc3a7) preserves the original file paths, contents, and Git history.
 
+**Directory scope:** The synchronized directory below is a deliberately limited public-facing index, not a complete inventory of repositories or proof of access. For cross-project ownership and task routing, consult the [portfolio routing map](https://github.com/thytabakman-jpg/Research-System/blob/main/portfolio-operations/README.md#repository-routing) and verify access to each destination. Do not add private repository names, paths or metadata to this public README. The managed directory block is maintained by its registry; edit the registry, not the generated entries.
+
 <!-- REPOSITORY-DIRECTORY:START -->
 ## Repository directory
 
