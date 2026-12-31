@@ -4,6 +4,10 @@
 
 Start with [README.md](README.md) and [Knowledge Web.md](Knowledge%20Web.md). Use the Knowledge Web to find the smallest relevant authoritative file, then inspect its actual source, linked owners and verification evidence. Do not treat this onboarding file as a substitute for specifications or earlier conversation history.
 
+## Contextual navigation rule
+
+For every actionable reference to a source file, procedure, test, owner, or evidence register, link directly to its canonical file or exact section where the reference appears. Repeated verified links are welcome; duplicated governing rules are not. Preserve the repository's current authority and privacy boundaries. Validate links and anchors before declaring navigation work complete.
+
 ## Task-specific context
 
 
